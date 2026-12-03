@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project 3 - Turtle Landscape</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Project 3: Turtle Landscape</h1>
+      <hr />
+      <p><a href="project8.0.html">Back to About Me</a></p>
+    </header>
+
+    <section>
+      <h2>Project Overview</h2>
+      <p>
+        This project began with a compact Turtle graphics scene and was refactored into a fuller landscape using reusable drawing functions. The original Python used Turtle shapes and positioning functions to build the scene.
+      </p>
+    </section>
+
+    <section>
+      <h2>Python Turtle Output</h2>
+      <p>This compact preview follows the scene coordinates, shapes, and colors in the Python Turtle code.</p>
+      <figure class="project-figure">
+        <img src="project3-landscape.svg" alt="Python Turtle landscape with mountains, trees, houses, clouds, a sun, and flowers" />
+        <figcaption>Landscape rendered as a scalable SVG preview.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Project Code</h2>
+      <p>The complete Python source is included below in this HTML page.</p>
+      <details class="source-code">
+        <summary>Show Python source</summary>
+        <pre><code>&#x27;&#x27;&#x27;
+Eliana Roblero Gamboa 
+scene includes a house, and is surounded by nature. 
+Refactored scene include much more trees, background filled with mountains and a sun. I also included flowers and clouds. 
+Project 3 
+&#x27;&#x27;&#x27;
+
+
+# loads the Turtle graphics 
+import turtle
+
+
+def setup_turtle():
+    &quot;&quot;&quot;Initialize turtle with standard settings&quot;&quot;&quot;
+    t = turtle.Turtle()
+    t.speed(0)  # Fastest speed
+    screen = turtle.Screen()
+    screen.title(&quot;Turtle Graphics Assignment&quot;)
+    return t, screen
+
+
+def _draw_filled(t, draw_shape, fill_color):
+    &quot;&quot;&quot;Apply optional fill consistently while drawing any supplied shape.&quot;&quot;&quot;
+    if fill_color is None:
+        draw_shape()
+        return
+
+    t.fillcolor(fill_color)
+    t.begin_fill()
+    draw_shape()
+    t.end_fill()
+
+
+def _draw_edges(t, lengths, turn_angle):
+    &quot;&quot;&quot;Draw a closed polygon from edge lengths and a shared turning angle.&quot;&quot;&quot;
+    for length in lengths:
+        t.forward(length)
+        t.right(turn_angle)
+
+
+def _draw_regular_polygon(t, sides, size, turn_angle, fill_color):
+    &quot;&quot;&quot;Share the fill and edge logic while allowing either winding direction.&quot;&quot;&quot;
+    _draw_filled(
+        t,
+        lambda: _draw_edges(t, (size,) * sides, turn_angle),
+        fill_color
+    )
+
+
+def draw_rectangle(t, width, height, fill_color=None):
+    &quot;&quot;&quot;Draw a rectangle with optional fill.&quot;&quot;&quot;
+    _draw_filled(
+        t,
+        lambda: _draw_edges(t, (width, height, width, height), 90),
+        fill_color
+    )
+
+
+def draw_square(t, size, fill_color=None):
+    &quot;&quot;&quot;Draw a square using the shared regular-polygon implementation.&quot;&quot;&quot;
+    draw_polygon(t, 4, size, fill_color)
+
+
+def draw_triangle(t, size, fill_color=None):
+    &quot;&quot;&quot;Draw an equilateral triangle using the shared polygon implementation.&quot;&quot;&quot;
+    _draw_regular_polygon(t, 3, size, -120, fill_color)
+
+
+def draw_circle(t, radius, fill_color=None):
+    &quot;&quot;&quot;Draw a circle with optional fill.&quot;&quot;&quot;
+    _draw_filled(t, lambda: t.circle(radius), fill_color)
+
+
+def draw_polygon(t, sides, size, fill_color=None):
+    &quot;&quot;&quot;Draw a regular polygon with a configurable side count and length.&quot;&quot;&quot;
+    angle = 360 / sides
+    _draw_regular_polygon(t, sides, size, angle, fill_color)
+
+def draw_curve(t, length, curve_factor, segments=10, fill_color=None):
+    &quot;&quot;&quot;
+    Draw a curved line using small line segments
+    
+    Parameters:
+    - t: turtle object
+    - length: total length of the curve
+    - fill_color: optional color to fill if creating a closed shape
+    &quot;&quot;&quot;
+    def draw_segments():
+        segment_length = length / segments
+        original_heading = t.heading()
+
+        for i in range(segments):
+            progress = i / segments
+            curve_amount = 2 * progress if progress &lt; 0.5 else 2 * (1 - progress)
+            angle = curve_factor * curve_amount
+            t.right(angle)
+            t.forward(segment_length)
+            t.left(angle)
+
+        t.setheading(original_heading)
+
+    _draw_filled(t, draw_segments, fill_color)
+        
+def jump_to(t, x, y):
+    &quot;&quot;&quot;Move turtle without drawing&quot;&quot;&quot;
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+
+
+def draw_cloud(t, x, y, scale=1, color=&quot;white&quot;):
+    &quot;&quot;&quot;Reuse one three-part cloud design at any position and scale.&quot;&quot;&quot;
+    for offset_x, offset_y, radius in [(0, 0, 20), (24, 12, 27), (52, 1, 21)]:
+        jump_to(t, x + offset_x * scale, y + offset_y * scale)
+        draw_circle(t, radius * scale, color)
+
+
+def draw_tree(t, x, ground_y, scale=1, foliage=&quot;forestgreen&quot;):
+    &quot;&quot;&quot;Build a tree from a trunk and a parameterized cluster.&quot;&quot;&quot;
+    jump_to(t, x, ground_y + 70 * scale)
+    draw_rectangle(t, 18 * scale, 70 * scale, &quot;sienna&quot;)
+    for offset_x, offset_y, radius in [(-22, 50, 29), (0, 66, 34), (23, 50, 29)]:
+        jump_to(t, x + offset_x * scale, ground_y + offset_y * scale)
+        draw_circle(t, radius * scale, foliage)
+
+
+def draw_house(t, x, ground_y, width, wall_color, roof_color):
+    &quot;&quot;&quot;Scale the wall, roof, door, and paired windows from one width value.&quot;&quot;&quot;
+    wall_height = width * 0.72
+    jump_to(t, x, ground_y + wall_height)
+    draw_rectangle(t, width, wall_height, wall_color)
+    jump_to(t, x - width * 0.08, ground_y + wall_height)
+    draw_triangle(t, width * 1.16, roof_color)
+
+    door_width = width * 0.22
+    door_height = wall_height * 0.52
+    jump_to(t, x + width * 0.39, ground_y + door_height)
+    draw_rectangle(t, door_width, door_height, &quot;saddlebrown&quot;)
+
+    window_size = width * 0.18
+    for window_x in (x + width * 0.12, x + width * 0.66):
+        jump_to(t, window_x, ground_y + wall_height * 0.76)
+        draw_square(t, window_size, &quot;lightcyan&quot;)
+
+
+def draw_flower(t, x, ground_y, scale=1, petal_color=&quot;hotpink&quot;):
+    &quot;&quot;&quot;Draw a small flower whose leaves, petals, and stem share one scale.&quot;&quot;&quot;
+    jump_to(t, x, ground_y)
+    t.setheading(90)
+    t.forward(30 * scale)
+    for heading in (35, 145):
+        jump_to(t, x, ground_y + 14 * scale)
+        t.setheading(heading)
+        t.forward(12 * scale)
+    for offset_x, offset_y in [(-8, 31), (8, 31), (0, 39), (0, 23)]:
+        jump_to(t, x + offset_x * scale, ground_y + offset_y * scale)
+        draw_circle(t, 6 * scale, petal_color)
+    jump_to(t, x - 3 * scale, ground_y + 28 * scale)
+    draw_circle(t, 4 * scale, &quot;gold&quot;)
+
+
+def draw_mountain(t, x, base_y, width, color):
+    &quot;&quot;&quot;Position a mountain using its base point and triangle width.&quot;&quot;&quot;
+    jump_to(t, x, base_y)
+    draw_triangle(t, width, color)
+
+
+def draw_ground(t, left, width):
+    &quot;&quot;&quot;Keep both scene panels on the same simple, reusable ground shape.&quot;&quot;&quot;
+    jump_to(t, left, -75)
+    draw_rectangle(t, width, 275, &quot;yellowgreen&quot;)
+
+
+def draw_starter_panel(t):
+    &quot;&quot;&quot;Keep the original compact landscape as a reference for the refactor.&quot;&quot;&quot;
+    jump_to(t, -300, 310)
+    t.write(t , align=&quot;center&quot;, font=(&quot;Arial&quot;, 16, &quot;bold&quot;))
+    draw_ground(t, -590, 580)
+    jump_to(t, -535, 175)
+    draw_circle(t, 34, &quot;gold&quot;)
+    draw_cloud(t, -130, 190, 0.85)
+    draw_tree(t, -500, -75, 0.8)
+    draw_tree(t, -80, -75, 0.8)
+    draw_house(t, -385, -75, 140, &quot;peru&quot;, &quot;firebrick&quot;)
+
+
+def draw_expanded_panel(t):
+    &quot;&quot;&quot;Compose one full-width, populated landscape from reusable scene pieces.&quot;&quot;&quot;
+    # Layer distant scenery first so nearer ground and figures stay in front.
+    for mountain_x, mountain_width, color in [
+        (-570, 220, &quot;slategray&quot;), (-390, 190, &quot;darkslategray&quot;),
+        (-250, 230, &quot;gray&quot;), (-40, 210, &quot;slategray&quot;),
+        (145, 225, &quot;darkslategray&quot;), (350, 240, &quot;gray&quot;)
+    ]:
+        draw_mountain(t, mountain_x, -75, mountain_width, color)
+    draw_ground(t, -590, 1180)
+
+    jump_to(t, 485, 178)
+    draw_circle(t, 37, &quot;gold&quot;)
+
+    for cloud_x, cloud_y, scale in [
+        (-530, 190, 0.75), (-355, 240, 0.9), (-145, 205, 0.58),
+        (45, 270, 0.62), (230, 190, 0.75), (405, 245, 0.9),
+        (505, 270, 0.52)
+    ]:
+        draw_cloud(t, cloud_x, cloud_y, scale)
+    for tree_x, scale, foliage in [
+        (-560, 0.86, &quot;forestgreen&quot;), (-450, 0.58, &quot;darkolivegreen&quot;),
+        (-290, 0.72, &quot;darkgreen&quot;), (-105, 0.58, &quot;seagreen&quot;),
+        (45, 0.5, &quot;olivedrab&quot;), (300, 0.72, &quot;darkgreen&quot;),
+        (485, 0.86, &quot;forestgreen&quot;), (570, 0.58, &quot;darkolivegreen&quot;)
+    ]:
+        draw_tree(t, tree_x, -75, scale, foliage)
+
+    for house_x, house_width, wall, roof in [
+        (-510, 100, &quot;wheat&quot;, &quot;slategray&quot;),
+        (-350, 118, &quot;tan&quot;, &quot;firebrick&quot;),
+        (-175, 88, &quot;peachpuff&quot;, &quot;sienna&quot;),
+        (115, 118, &quot;tan&quot;, &quot;firebrick&quot;),
+        (365, 88, &quot;wheat&quot;, &quot;slategray&quot;),
+        (520, 100, &quot;peachpuff&quot;, &quot;firebrick&quot;)
+    ]:
+        draw_house(t, house_x, -75, house_width, wall, roof)
+
+    # Varied colors and scales make the foreground feel like a planted garden.
+    for flower_x, flower_y, scale, color in [
+        (-555, -300, 0.8, &quot;hotpink&quot;), (-470, -280, 1, &quot;gold&quot;),
+        (-380, -305, 0.7, &quot;orchid&quot;), (-290, -300, 0.75, &quot;tomato&quot;),
+        (-190, -290, 0.85, &quot;violet&quot;), (-95, -285, 0.9, &quot;hotpink&quot;),
+        (5, -305, 0.72, &quot;gold&quot;), (100, -300, 0.7, &quot;orchid&quot;),
+        (205, -280, 1, &quot;tomato&quot;), (305, -300, 0.8, &quot;violet&quot;),
+        (405, -285, 0.9, &quot;hotpink&quot;), (515, -305, 0.72, &quot;gold&quot;)
+    ]:
+        draw_flower(t, flower_x, flower_y, scale, color)
+
+
+
+# Keep scene composition separate 
+def draw_scene(t):
+    &quot;&quot;&quot;Display only the more populated refactored landscape.&quot;&quot;&quot;
+    screen = t.getscreen()
+    screen.bgcolor(&quot;skyblue&quot;)
+    screen.setup(width=800, height=600)
+    screen.setworldcoordinates(-600, -350, 600, 350)
+    t.speed(0)
+
+    draw_expanded_panel(t)
+
+    
+
+# This is the main() function that starts off the execution
+def main():
+    t, screen = setup_turtle()
+    draw_scene(t)
+    screen.mainloop()
+
+# if this script is executed, call the main() function
+# meaning when is file is run directly
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+      </details>
+    </section>
+
+    <section>
+      <h2>Skills Demonstrated</h2>
+      <ul>
+        <li>Python functions and parameterized drawing</li>
+        <li>Refactoring repeated code into reusable components</li>
+        <li>Coordinate positioning and visual composition</li>
+        <li>Converting a Python visual into a browser-viewable HTML page</li>
+      </ul>
+    </section>
+  </body>
+</html>
