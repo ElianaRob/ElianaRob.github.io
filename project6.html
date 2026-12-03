@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project 6 - CO2 Emissions Analysis</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Project 6: CO2 Emissions Analysis</h1>
+      <hr />
+      <p><a href="project8.0.html">Back to About Me</a></p>
+    </header>
+
+    <section>
+      <h2>Research Question</h2>
+      <p>
+        <strong>How have annual CO2 emissions, both total and per capita, evolved in major global and economic regions over 1974–2024?</strong>
+      </p>
+    </section>
+
+    <section>
+      <h2>Dataset and Method</h2>
+      <p>
+        The project used the Our World in Data Global CO2 and Greenhouse Gas Emissions dataset. pandas was used to filter the United States, China, India, and the European Union (27) for 1974–2024. The results were visualized with matplotlib and seaborn.
+      </p>
+      <ul>
+        <li>Line plot: annual total CO2 emissions</li>
+        <li>Line plot: CO2 emissions per capita</li>
+        <li>Regions compared: China, United States, India, and European Union</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Visualization and Notebook</h2>
+      <figure class="project-figure">
+        <img src="project6-co2-chart.png" alt="Two line charts comparing total and per-capita CO2 emissions from 1974 to 2024" />
+        <figcaption>Charts produced by the Python notebook using pandas, matplotlib, and seaborn.</figcaption>
+      </figure>
+      <p>
+        <a href="https://colab.research.google.com/drive/1EZ7lA7YLdHjzruGbmUWEItNLeaQpi0Zs" target="_blank" rel="noopener noreferrer">Open Project 6 in Google Colab</a>.
+        You can also <a href="Copy_of_CS110_Project6_W26.ipynb">download the notebook file</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Key Findings</h2>
+      <ol>
+        <li>China became the largest total emitter after rapid industrial growth beginning in the early 2000s.</li>
+        <li>The United States remains higher than the other selected regions in per-capita emissions.</li>
+        <li>European Union total and per-capita emissions have generally declined since the 1980s and 1990s.</li>
+        <li>India showed a steady upward trend in total emissions over the last two decades.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Limitations and Further Research</h2>
+      <p>
+        This analysis measures production-based emissions. It does not fully account for carbon embedded in traded goods. Further analysis could compare consumption-based carbon footprints and renewable-energy adoption.
+      </p>
+    </section>
+  </body>
+</html>
